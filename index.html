@@ -10,7 +10,11 @@
     --bg:#07070d; --card:#12121c; --card2:#1a1a28; --line:#26263a;
     --text:#f4f4f8; --muted:#9a9ab2;
     --cyan:#00e5ff; --magenta:#ff2e88; --green:#22e584; --red:#ff4d5e; --amber:#ffb020;
+    --deck-1:#00e5ff; --deck-2:#ffb020; --fx-on:#ff2e88; --danger:#ff4d5e; --ok:#22e584;
+    --deck-accent:var(--deck-1);
   }
+  .app.deck-1{--deck-accent:var(--deck-1)}
+  .app.deck-2{--deck-accent:var(--deck-2)}
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   /* ---- UMA TELA SÓ, SEM ROLAGEM DA PÁGINA ---- */
   html,body{
@@ -31,33 +35,33 @@
     height:100vh; height:100dvh;
     max-width:600px; margin:0 auto;
     display:flex; flex-direction:column;
-    gap:clamp(6px, 1.2vh, 10px);
+    gap:8px;
     padding:calc(8px + env(safe-area-inset-top, 0px)) 12px calc(8px + env(safe-area-inset-bottom, 0px));
   }
   .panel{background:var(--card); border:1px solid var(--line); border-radius:18px}
   .label{
     display:flex; align-items:baseline; justify-content:space-between; gap:8px;
-    font-size:11px; text-transform:uppercase; letter-spacing:1.4px;
+    font-size:13px; text-transform:uppercase; letter-spacing:1.4px;
     color:var(--muted); margin:0; font-weight:700;
   }
-  .label .deckName{color:var(--cyan); letter-spacing:.6px; text-transform:none; font-size:12px}
+  .label .deckName{color:var(--cyan); letter-spacing:.6px; text-transform:none; font-size:13px}
 
   /* ---------- header compacto ---------- */
   header{
     flex:0 0 auto;
     display:flex; align-items:center; justify-content:space-between; gap:10px;
   }
-  .brand h1{font-size:21px; margin:0; letter-spacing:2px; line-height:1}
+  .brand h1{font-size:17px; margin:0; letter-spacing:2px; line-height:1}
   .brand h1 span{color:var(--cyan)}
   .brand .vtag{
-    display:inline-block; font-size:9px; font-weight:800; letter-spacing:1px;
+    display:inline-block; font-size:12px; font-weight:800; letter-spacing:1px;
     color:var(--bg); background:var(--cyan); border-radius:4px;
     padding:2px 5px; margin-left:5px; vertical-align:3px;
   }
-  .brand .sub{color:var(--muted); font-size:11px; margin-top:3px}
+  .brand .sub{color:var(--muted); font-size:12px; margin-top:3px}
   .head-right{display:flex; align-items:center; gap:8px}
   .status{
-    flex:0 0 auto; display:flex; align-items:center; gap:7px;
+    flex:0 0 auto; display:flex; align-items:center; gap:8px;
     background:var(--card); border:1px solid var(--line); border-radius:999px;
     padding:8px 12px; font-size:12px; font-weight:700; white-space:nowrap;
   }
@@ -68,77 +72,65 @@
   .icon-btn{
     flex:0 0 auto; width:44px; height:44px; border-radius:12px; cursor:pointer;
     border:1px solid var(--line); background:var(--card); color:var(--text);
-    font-size:19px; line-height:1; touch-action:manipulation;
+    font-size:17px; line-height:1; touch-action:manipulation;
   }
   .icon-btn:active{background:var(--card2)}
 
   /* ---------- seletor de deck ---------- */
-  .deck-row{flex:0 0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .deck-row{flex:0 0 auto; display:grid; grid-template-columns:repeat(2,1fr); gap:8px}
   .deck-btn{
-    min-height:44px; border-radius:13px; border:2px solid var(--line);
+    min-height:48px; border-radius:13px; border:2px solid var(--line);
     background:var(--card2); color:var(--text);
-    font-size:15px; font-weight:800; cursor:pointer; touch-action:manipulation;
+    font-size:17px; font-weight:800; cursor:pointer; touch-action:manipulation;
   }
-  .deck-btn.active{border-color:var(--cyan); background:#0d2b33; color:var(--cyan); box-shadow:0 0 14px rgba(0,229,255,.25)}
+  .deck-btn[data-deck="1"].active{border-color:var(--deck-1); background:#0d2b33; color:var(--deck-1); box-shadow:0 0 14px rgba(0,229,255,.25)}
+  .deck-btn[data-deck="2"].active{border-color:var(--deck-2); background:#2b2108; color:var(--deck-2); box-shadow:0 0 14px rgba(255,176,32,.25)}
 
   /* ---------- HERO: efeito selecionado ---------- */
   .hero{
     flex:1 1 auto; min-height:0;
-    display:flex; flex-direction:column; justify-content:space-evenly;
-    padding:10px 12px;
-    border-color:rgba(0,229,255,.35);
+    display:flex; flex-direction:column; justify-content:space-evenly; gap:16px;
+    padding:16px;
+    border:2px solid var(--deck-accent);
   }
-  .hero.fx-on{border-color:rgba(255,46,136,.55); box-shadow:0 0 26px rgba(255,46,136,.14)}
-
-  /* carrossel de efeitos: 1 cartão por vez, snap + momentum */
-  .carousel-row{flex:0 0 auto; display:flex; align-items:stretch; gap:6px}
-  .chev{
-    flex:0 0 34px; border-radius:12px; cursor:pointer;
-    border:1px solid var(--line); background:var(--card2); color:var(--muted);
-    font-size:20px; font-weight:800; touch-action:manipulation; padding:0;
-  }
-  .chev:active{background:#23233a; color:var(--text)}
-  .carousel{
-    flex:1 1 auto; min-width:0;
-    display:flex; overflow-x:auto; overflow-y:hidden;
-    scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
-    scrollbar-width:none; overscroll-behavior-x:contain;
-  }
-  .carousel::-webkit-scrollbar{display:none}
-  .fx-card{
-    flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always;
-    min-height:64px; border-radius:14px; cursor:pointer; user-select:none;
-    border:2px solid var(--line);
-    background:linear-gradient(160deg, var(--card2), #10101a);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    padding:8px 10px; touch-action:pan-x;
-  }
-  .fx-card .cname{font-size:clamp(19px, 5.4vw, 23px); font-weight:800; line-height:1.05; text-align:center}
-  .fx-card .chint{font-size:12px; color:var(--muted); text-align:center; line-height:1.2}
-  .fx-card .cstate{
-    margin-top:4px; font-size:10px; font-weight:800; letter-spacing:1.5px;
-    color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 9px;
-  }
-  .fx-card.on{
-    border-color:var(--magenta);
+  .hero.fx-on{
+    border-color:var(--fx-on);
     background:linear-gradient(160deg, #5b1030, #2a0a1c);
-    box-shadow:0 0 20px rgba(255,46,136,.45);
+    box-shadow:0 0 26px rgba(255,46,136,.35);
   }
-  .fx-card.on .chint{color:#ffb3d1}
-  .fx-card.on .cstate{color:#fff; border-color:var(--magenta); background:rgba(255,46,136,.25)}
-  .dots{flex:0 0 auto; display:flex; justify-content:center; gap:5px; padding:1px 0}
-  .dots .d{
-    width:6px; height:6px; border-radius:3px; background:var(--line);
-    border:none; padding:0; cursor:pointer; transition:all .2s;
-  }
-  .dots .d.on{width:18px; background:var(--cyan)}
 
-  .param-head{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px}
-  .param-name{font-size:17px; font-weight:800; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* nome gigante do efeito: tocar abre a gaveta */
+  .hero-name{
+    background:none; border:none; padding:0; cursor:pointer; text-align:left;
+    color:var(--text); font-size:28px; font-weight:800; line-height:1.05;
+    font-family:inherit; touch-action:manipulation;
+  }
+  .hero-name .hero-state{
+    display:block; margin-top:8px;
+    font-size:13px; font-weight:700; letter-spacing:1.5px; color:var(--muted);
+  }
+  .hero.fx-on .hero-state{color:#ffb3d1}
+
+  /* faixa de efeitos ligados no deck ativo */
+  .chip-strip{flex:0 0 auto; display:flex; flex-wrap:wrap; gap:8px}
+  .chip-strip:empty{display:none}
+  .chip{
+    display:flex; align-items:center; gap:8px; min-height:44px;
+    border-radius:999px; border:2px solid var(--fx-on); cursor:pointer;
+    background:rgba(255,46,136,.18); color:#fff;
+    font-size:13px; font-weight:800; padding:0 8px 0 16px; touch-action:manipulation;
+  }
+  .chip .x{
+    width:32px; height:32px; border-radius:50%; border:none; cursor:pointer;
+    background:rgba(255,255,255,.15); color:#fff; font-size:17px; line-height:1;
+  }
+
+  .param-head{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .param-head .param-hint{flex:1 1 auto; min-width:0}
   .power{
-    flex:0 0 auto; min-width:112px; min-height:48px; border-radius:999px; cursor:pointer;
+    flex:0 0 auto; min-width:128px; min-height:64px; border-radius:999px; cursor:pointer;
     border:2px solid var(--line); background:var(--card2); color:var(--muted);
-    font-size:14px; font-weight:800; letter-spacing:1px; touch-action:manipulation;
+    font-size:17px; font-weight:800; letter-spacing:1px; touch-action:manipulation;
   }
   .power.on{
     border-color:var(--magenta); color:#fff;
@@ -146,8 +138,7 @@
     box-shadow:0 0 16px rgba(255,46,136,.4);
   }
   .param-hint{
-    flex:0 0 auto; font-size:11px; color:var(--muted); line-height:1.35; margin:0;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    flex:0 0 auto; font-size:12px; color:var(--muted); line-height:1.35; margin:0;
   }
   .slider-row{flex:0 0 auto}
   .slider-top{display:flex; justify-content:space-between; align-items:baseline}
@@ -155,19 +146,19 @@
   .slider-top .sval{font-size:13px; font-weight:800; color:var(--cyan); font-variant-numeric:tabular-nums}
   input[type="range"]{
     -webkit-appearance:none; appearance:none;
-    width:100%; height:28px; background:transparent; cursor:pointer; touch-action:pan-x;
+    width:100%; height:48px; background:transparent; cursor:pointer; touch-action:pan-x;
     display:block;
   }
   input[type="range"]::-webkit-slider-runnable-track{height:9px; border-radius:999px; background:var(--line)}
   input[type="range"]::-webkit-slider-thumb{
     -webkit-appearance:none; appearance:none;
-    width:28px; height:28px; border-radius:50%; margin-top:-9.5px;
+    width:32px; height:32px; border-radius:50%; margin-top:-11.5px;
     background:#fff; border:3px solid var(--cyan);
     box-shadow:0 2px 10px rgba(0,0,0,.6);
   }
   input[type="range"]::-moz-range-track{height:9px; border-radius:999px; background:var(--line)}
   input[type="range"]::-moz-range-thumb{
-    width:24px; height:24px; border-radius:50%;
+    width:32px; height:32px; border-radius:50%;
     background:#fff; border:3px solid var(--cyan);
   }
   input[type="range"].filter-track::-webkit-slider-runnable-track{
@@ -181,42 +172,30 @@
   /* ---------- filtro + loop + mix (zona do polegar) ---------- */
   .tools{flex:0 0 auto; padding:9px 12px; display:flex; flex-direction:column; gap:8px}
   .tools .label{margin-bottom:2px}
-  .filter-scale{display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted)}
+  .filter-scale{display:flex; justify-content:space-between; font-size:12px; color:var(--muted)}
   .filter-scale .mid{color:var(--text); font-weight:700}
-  .loop-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .loop-row{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
   .loop-btn{
-    min-height:46px; border-radius:12px; border:2px solid var(--line);
+    min-height:48px; border-radius:12px; border:2px solid var(--line);
     background:var(--card2); color:var(--text);
-    font-size:16px; font-weight:800; cursor:pointer; touch-action:manipulation;
+    font-size:17px; font-weight:800; cursor:pointer; touch-action:manipulation;
   }
-  .loop-btn small{display:block; font-size:9px; font-weight:600; color:var(--muted)}
+  .loop-btn small{display:inline; font-size:12px; font-weight:600; color:var(--muted)}
   .loop-btn.active{border-color:var(--amber); color:var(--amber); background:#2b2108; box-shadow:0 0 12px rgba(255,176,32,.25)}
-  .action-row{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px}
-  .action-btn{
-    min-height:48px; border-radius:13px; cursor:pointer;
-    border:2px solid var(--line); background:transparent; color:var(--text);
-    font-size:13.5px; font-weight:800; touch-action:manipulation; padding:0 4px;
+  .sync-btn{
+    width:100%; min-height:48px; border-radius:13px; cursor:pointer;
+    border:2px solid var(--deck-accent); background:rgba(0,229,255,.08); color:var(--text);
+    font-size:17px; font-weight:800; letter-spacing:1px; touch-action:manipulation;
   }
-  .sync-btn{border-color:var(--cyan); background:rgba(0,229,255,.08); color:var(--cyan); letter-spacing:1px}
   .sync-btn:active{background:rgba(0,229,255,.2)}
-  .kill-btn{border-color:var(--red); color:var(--red)}
-  .kill-btn:active{background:rgba(255,77,94,.15)}
-  .reset-btn{border-color:var(--cyan); color:var(--cyan)}
 
-  /* ---------- log de 1 linha + handle da gaveta ---------- */
-  .logline{
-    flex:0 0 auto;
-    font-family:ui-monospace, "SF Mono", Consolas, monospace; font-size:10.5px;
-    color:#8fd8b4; background:#05050a; border:1px solid var(--line); border-radius:9px;
-    padding:6px 10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
   .drawer-handle{
     flex:0 0 auto; width:100%; min-height:50px; border-radius:14px; cursor:pointer;
     border:1px solid var(--line); background:var(--card2); color:var(--text);
     touch-action:manipulation; padding:4px 0 6px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
   }
-  .drawer-handle .grab{width:38px; height:4px; border-radius:2px; background:#4a4a66}
+  .drawer-handle .grab{width:36px; height:4px; border-radius:2px; background:#4a4a66}
   .drawer-handle .hlabel{font-size:13px; font-weight:800; letter-spacing:.4px}
   .drawer-handle .hlabel span{color:var(--cyan)}
 
@@ -241,13 +220,24 @@
   }
   .sheet.dragging{transition:none}
   .sheet-grip{flex:0 0 auto; padding:10px 0 4px; cursor:grab; touch-action:none}
-  .sheet-grip .grab{width:42px; height:5px; border-radius:3px; background:#3a3a52; margin:0 auto}
+  .sheet-grip .grab{width:36px; height:4px; border-radius:3px; background:#3a3a52; margin:0 auto}
   .sheet-head{
     flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
-    padding:4px 16px 10px;
+    padding:4px 16px 10px; touch-action:none;
   }
   .sheet-head h2{font-size:17px; margin:0; letter-spacing:.4px}
-  .sheet-head .sub{font-size:11.5px; color:var(--muted); margin-top:2px}
+  .sheet-head .sub{font-size:12px; color:var(--muted); margin-top:2px}
+  .sheet-head-right{
+    display:flex; align-items:center; gap:8px;
+    padding-left:16px; margin-left:16px; border-left:1px solid var(--line);
+  }
+  .sheet-kill{
+    flex:0 0 auto; min-height:44px; border-radius:11px; cursor:pointer;
+    border:2px solid var(--danger); background:transparent; color:var(--danger);
+    font-size:13px; font-weight:800; padding:0 12px; touch-action:manipulation;
+    white-space:nowrap;
+  }
+  .sheet-kill:active{background:rgba(255,77,94,.15)}
   .sheet-close{
     width:44px; height:44px; border-radius:12px; cursor:pointer;
     border:1px solid var(--line); background:var(--card2); color:var(--text);
@@ -257,7 +247,15 @@
     flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
     padding:0 14px calc(22px + env(safe-area-inset-bottom, 0px));
   }
-  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+  .fav-label{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1.4px; margin:0 0 8px}
+  .fav-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px}
+  .fav-btn{
+    min-height:48px; border-radius:12px; border:2px solid var(--deck-accent);
+    background:var(--card2); color:var(--text);
+    font-size:13px; font-weight:800; cursor:pointer; touch-action:manipulation;
+  }
+  .fav-btn.active{border-color:var(--fx-on); background:rgba(255,46,136,.18); color:#fff}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
   .fx-btn{
     min-height:76px; border-radius:15px; border:2px solid var(--line);
     background:linear-gradient(160deg, var(--card2), #10101a);
@@ -265,8 +263,8 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     padding:8px 4px; user-select:none;
   }
-  .fx-btn .name{font-size:14.5px; font-weight:800; line-height:1.1; text-align:center}
-  .fx-btn .hint2{font-size:10.5px; color:var(--muted); text-align:center; line-height:1.25}
+  .fx-btn .name{font-size:13px; font-weight:800; line-height:1.1; text-align:center}
+  .fx-btn .hint2{font-size:12px; color:var(--muted); text-align:center; line-height:1.25}
   .fx-btn.active{
     border-color:var(--magenta); color:#fff;
     background:linear-gradient(160deg, #5b1030, #2a0a1c);
@@ -274,61 +272,110 @@
   }
   .fx-btn.active .hint2{color:#ffb3d1}
   .fx-btn:disabled{opacity:.45}
-  .sheet-settings{margin-top:18px; border-top:1px solid var(--line); padding-top:14px}
-  .sheet-settings h3{font-size:14px; margin:0 0 4px}
+  /* configurações: seção separada, nunca misturada com o picker */
+  #settingsSection{display:none}
+  .sheet.show-settings #fxSection{display:none}
+  .sheet.show-settings #settingsSection{display:block}
+  .sheet-back{
+    min-height:44px; border-radius:11px; cursor:pointer; margin-bottom:8px;
+    border:1px solid var(--line); background:var(--card2); color:var(--text);
+    font-size:13px; font-weight:800; padding:0 16px; touch-action:manipulation;
+  }
+  .sheet-settings{margin-top:8px; border-top:1px solid var(--line); padding-top:14px}
+  .sheet-settings h3{font-size:13px; margin:0 0 4px}
   .field{margin-top:10px}
   .field label{display:block; font-size:12px; color:var(--muted); margin-bottom:5px}
   .field input{
     width:100%; padding:12px; border-radius:10px; border:1px solid var(--line);
-    background:var(--card2); color:var(--text); font-size:16px;
+    background:var(--card2); color:var(--text); font-size:17px;
   }
   .save-btn{
     margin-top:12px; width:100%; min-height:48px; border-radius:12px; cursor:pointer;
     border:1px solid var(--cyan); background:transparent; color:var(--cyan);
-    font-size:15px; font-weight:700;
+    font-size:17px; font-weight:700;
   }
   .note{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.5}
-  .sheet-foot{color:var(--muted); font-size:11.5px; text-align:center; line-height:1.6; margin-top:16px}
+  .sheet-foot{color:var(--muted); font-size:12px; text-align:center; line-height:1.6; margin-top:16px}
 
-  /* ---------- banner de atualização (v3.1) ---------- */
-  /* Overlay fixo no topo: nunca empurra o conteúdo, nunca cria rolagem. */
+  /* Banner de atualização: overlay abaixo do status bar — nunca empurra
+     o conteúdo e nunca cobre o header. */
   .update-banner{
-    position:fixed; top:calc(10px + env(safe-area-inset-top, 0px)); left:50%;
+    position:fixed; top:calc(76px + env(safe-area-inset-top, 0px)); left:50%;
     transform:translateX(-50%) translateY(-160%);
     width:min(560px, calc(100% - 24px)); z-index:40;
     display:flex; align-items:center; gap:10px;
     background:#2b2108; border:1px solid var(--amber); border-radius:14px;
     padding:10px 12px; box-shadow:0 8px 30px rgba(0,0,0,.6);
     transition:transform .3s cubic-bezier(.32,.72,.35,1);
+    visibility:hidden; pointer-events:none;
   }
-  .update-banner.show{transform:translateX(-50%) translateY(0)}
-  .update-banner .utext{flex:1 1 auto; font-size:13.5px; font-weight:700; line-height:1.3; min-width:0}
-  .update-banner .utext small{display:block; font-size:11.5px; font-weight:400; color:var(--muted); margin-top:1px}
+  .update-banner.show{transform:translateX(-50%) translateY(0); visibility:visible; pointer-events:auto}
+  .update-banner .utext{flex:1 1 auto; font-size:13px; font-weight:700; line-height:1.3; min-width:0}
+  .update-banner .utext small{display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:1px}
   .update-banner .uupdate{
     flex:0 0 auto; min-height:44px; border-radius:11px; cursor:pointer;
     border:1px solid var(--amber); background:var(--amber); color:#231a00;
-    font-size:13.5px; font-weight:800; padding:0 14px; touch-action:manipulation;
+    font-size:13px; font-weight:800; padding:0 14px; touch-action:manipulation;
   }
   .update-banner .uupdate:disabled{opacity:.6}
   .update-banner .uclose{
     flex:0 0 auto; width:44px; height:44px; border-radius:11px; cursor:pointer;
     border:1px solid var(--line); background:transparent; color:var(--muted);
-    font-size:16px; touch-action:manipulation;
+    font-size:17px; touch-action:manipulation;
   }
 
+  /* Telas curtas (ex.: 360x640): comprime tudo um pouco para caber
+     numa só viewport, sem cortar nada e sem alvo menor que 44px. */
+  @media (max-height:700px){
+    .app{gap:4px; padding-top:6px; padding-bottom:6px}
+    /* Sem folga vertical aqui: space-evenly distribui espaço NEGATIVO e
+       piora o corte; center divide o pouco que há igualmente. */
+    .hero{justify-content:center}
+    .status{padding-top:6px; padding-bottom:6px}
+    .deck-btn{min-height:44px}
+    .hero{gap:6px; padding:8px 12px}
+    .hero-name{font-size:22px}
+    .hero-name .hero-state{margin-top:2px}
+    .power{min-height:48px}
+    input[type="range"]{height:44px}
+    .tools{padding:6px 12px; gap:4px}
+    .tools .label{margin-bottom:0}
+    .tools .label[style]{margin-top:2px !important}
+    .sync-btn{min-height:44px; margin-top:4px !important}
+    .loop-btn{min-height:44px}
+    .drawer-handle{min-height:44px}
+    .chip{min-height:32px}
+    .chip .x{width:28px; height:28px}
+    /* Com FX ligado a faixa de chips rouba altura do herói: numa só
+       linha com rolagem horizontal, e herói ainda mais compacto. */
+    .chip-strip{flex-wrap:nowrap; overflow-x:auto}
+    .app:has(.chip) .hero{gap:4px; padding:4px 12px}
+    .app:has(.chip) .hero-name{font-size:20px}
+    .app:has(.chip) .power{min-height:44px}
+  }
+  /* Telas estreitas (ex.: 360px): esconde o subtítulo da marca (que
+     quebraria em 2 linhas) e evita que "2 beats" quebre dentro do botão. */
+  @media (max-width:380px){
+    .brand .sub{display:none}
+    .brand .vtag{display:none}
+    .loop-btn{font-size:15px; white-space:nowrap}
+    .loop-btn small{font-size:11px}
+  }
+
+  /* Toast único e transitório, ancorado embaixo; some sozinho. */
   .toast{
     position:fixed; left:16px; right:16px; z-index:30;
-    bottom:calc(74px + env(safe-area-inset-bottom, 0px));
+    bottom:calc(16px + env(safe-area-inset-bottom, 0px));
     background:#2a0a12; border:1px solid var(--red); color:#ffd7d7;
-    border-radius:12px; padding:12px 14px; font-size:14px; display:none;
+    border-radius:12px; padding:12px 14px; font-size:13px; display:none;
   }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app deck-1">
   <header>
     <div class="brand">
-      <h1>DJ <span>REMOTE</span><span class="vtag">v2</span></h1>
+      <h1>DJ <span>REMOTE</span><span class="vtag" id="versionTag">v…</span></h1>
       <div class="sub">VirtualDJ Pro &bull; Hercules Impulse 200</div>
     </div>
     <div class="head-right">
@@ -340,58 +387,44 @@
   <div class="deck-row">
     <button class="deck-btn active" data-deck="1" type="button">Deck 1</button>
     <button class="deck-btn" data-deck="2" type="button">Deck 2</button>
-    <button class="deck-btn" data-deck="active" type="button">Deck Ativo</button>
   </div>
 
   <!-- HERO: efeito selecionado + knobs -->
   <section class="panel hero" id="paramPanel" aria-label="Controle do efeito">
-    <div class="carousel-row">
-      <button class="chev" id="carPrev" type="button" aria-label="Efeito anterior">&#8249;</button>
-      <div class="carousel" id="fxCarousel" aria-label="Efeitos — deslize para trocar"></div>
-      <button class="chev" id="carNext" type="button" aria-label="Próximo efeito">&#8250;</button>
-    </div>
-    <div class="dots" id="fxDots" aria-label="Indicador de efeito"></div>
+    <button class="hero-name" id="paramEffectName" type="button" aria-label="Trocar efeito"><span id="paramEffectLabel">Nenhum efeito selecionado</span><span class="hero-state" id="heroState">Toque para escolher um efeito</span></button>
     <div class="param-head">
-      <p class="param-name" id="paramEffectName">Nenhum efeito selecionado</p>
+      <p class="param-hint" id="paramHint">Abra a gaveta para escolher um efeito.</p>
       <button class="power" id="paramPower" type="button">LIGAR</button>
     </div>
-    <p class="param-hint" id="paramHint">Deslize o cartão ou abra a gaveta para escolher um efeito.</p>
     <div id="paramControls">
       <div class="slider-row">
-        <div class="slider-top"><span class="sname">Velocidade</span><span class="sval" id="paramVal1">50%</span></div>
-        <input type="range" id="paramSlider1" min="0" max="100" step="1" value="50" aria-label="Velocidade do efeito">
+        <div class="slider-top"><span class="sname" id="paramName1">Intensidade</span><span class="sval" id="paramVal1">50%</span></div>
+        <input type="range" id="paramSlider1" min="0" max="100" step="1" value="50" aria-label="Controle principal do efeito">
       </div>
-      <div class="slider-row">
-        <div class="slider-top"><span class="sname">Intensidade</span><span class="sval" id="paramVal2">50%</span></div>
-        <input type="range" id="paramSlider2" min="0" max="100" step="1" value="50" aria-label="Intensidade do efeito">
-      </div>
-      <div class="slider-row">
-        <div class="slider-top"><span class="sname">Mix</span><span class="sval" id="paramVal3">50%</span></div>
-        <input type="range" id="paramSlider3" min="0" max="100" step="1" value="50" aria-label="Mix do efeito">
+      <div class="slider-row" id="paramRow2">
+        <div class="slider-top"><span class="sname" id="paramName2">Mix</span><span class="sval" id="paramVal2">50%</span></div>
+        <input type="range" id="paramSlider2" min="0" max="100" step="1" value="50" aria-label="Controle secundário do efeito">
       </div>
     </div>
   </section>
+
+  <div class="chip-strip" id="chipStrip" aria-label="Efeitos ligados no deck"></div>
 
   <!-- Filtro + Loop + Mix: tudo na zona do polegar -->
   <section class="panel tools">
-    <p class="label">Filtro do deck <span class="deckName" id="filterDeckName">Deck 1</span> &nbsp;<span class="deckName" id="filterLabel" style="color:var(--text)">Neutro &bull; 50%</span></p>
+    <p class="label">Filtro <span id="filterLabel" style="color:var(--text)">Neutro &bull; 50%</span></p>
     <input type="range" class="filter-track" id="filterSlider" min="0" max="100" step="1" value="50" aria-label="Filtro do deck">
     <div class="filter-scale"><span>Graves</span><span class="mid">50 = neutro</span><span>Agudos</span></div>
-    <p class="label" style="margin-top:2px">Loop <span class="deckName" id="loopDeckName">Deck 1</span></p>
+    <p class="label" style="margin-top:8px">Loop</p>
     <div class="loop-row" id="loopRow">
-      <button class="loop-btn" data-beats="1" type="button">1<small>beat</small></button>
-      <button class="loop-btn" data-beats="2" type="button">2<small>beats</small></button>
-      <button class="loop-btn" data-beats="4" type="button">4<small>beats</small></button>
-      <button class="loop-btn" data-beats="8" type="button">8<small>beats</small></button>
+      <button class="loop-btn" data-beats="1" type="button">1 <small>beat</small></button>
+      <button class="loop-btn" data-beats="2" type="button">2 <small>beats</small></button>
+      <button class="loop-btn" data-beats="4" type="button">4 <small>beats</small></button>
+      <button class="loop-btn" data-beats="8" type="button">8 <small>beats</small></button>
+      <button class="loop-btn" id="loopExit" type="button">Sair</button>
     </div>
-    <div class="action-row">
-      <button class="action-btn" id="loopExit" type="button">Sair do loop</button>
-      <button class="action-btn sync-btn" id="syncBtn" type="button">SYNC <span id="mixDeckName" style="font-size:11px; letter-spacing:0">Deck 1</span></button>
-      <button class="action-btn kill-btn" id="killAll" type="button">Desligar tudo</button>
-    </div>
+    <button class="sync-btn" id="syncBtn" type="button" style="margin-top:8px">SYNC</button>
   </section>
-
-  <div class="logline" id="log">Aguardando… toque em um efeito.</div>
 
   <button class="drawer-handle" id="openDrawerBtn" type="button" aria-label="Abrir todos os efeitos">
     <span class="grab"></span>
@@ -403,15 +436,24 @@
 <div class="backdrop" id="drawerBackdrop"></div>
 <div class="sheet" id="drawerSheet" role="dialog" aria-label="Todos os efeitos">
   <div class="sheet-grip" id="drawerHandle"><div class="grab"></div></div>
-  <div class="sheet-head">
+  <div class="sheet-head" id="drawerHead">
     <div>
       <h2>Todos os efeitos</h2>
       <div class="sub">Toque em um efeito para selecionar e ligar no deck atual</div>
     </div>
-    <button class="sheet-close" id="drawerClose" type="button" aria-label="Fechar gaveta">&#9660;</button>
+    <div class="sheet-head-right">
+      <button class="sheet-kill" id="killAll" type="button">Desligar tudo</button>
+      <button class="sheet-close" id="drawerClose" type="button" aria-label="Fechar gaveta">&#9660;</button>
+    </div>
   </div>
   <div class="sheet-body" id="drawerBody">
-    <div class="grid" id="fxGrid"></div>
+    <div id="fxSection">
+      <p class="fav-label">Favoritos</p>
+      <div class="fav-row" id="favRow"></div>
+      <div class="grid" id="fxGrid"></div>
+    </div>
+    <div id="settingsSection">
+      <button class="sheet-back" id="backToFx" type="button">&larr; Efeitos</button>
     <div class="sheet-settings" id="settingsAnchor">
       <h3>Configurações do VirtualDJ</h3>
       <div class="field">
@@ -430,6 +472,7 @@
       <p class="note">Host e porta ficam salvos neste celular e são enviados à ponte a cada
       toque. A senha, se houver, é enviada só na hora — ela não fica salva no app.
       Se você não mudou nada no plugin, deixe 127.0.0.1 e 8080.</p>
+    </div>
     </div>
     <p class="sheet-foot">
       A ponte roda no PC. Celular e PC precisam estar na mesma Wi-Fi.<br>
@@ -457,9 +500,9 @@
   var activeFx = {};
   var effects = [];
   var selectedEffect = null;              // efeito que o painel de controle mexe
-  var paramValues = {};                   // efeito -> [knob1, knob2, knob3] (0-100)
-  var filterValues = {"1": 50, "2": 50, "active": 50};
-  var loopBeats = {"1": null, "2": null, "active": null};
+  var paramValues = {};                   // "deck:efeito" -> [knob1, knob2] (0-100)
+  var filterValues = {"1": 50, "2": 50};
+  var loopBeats = {"1": null, "2": null};
 
   // Lista de reserva, caso /api/effects falhe. A fonte oficial é o bridge.py.
   var FALLBACK_EFFECTS = [
@@ -477,17 +520,29 @@
     {key:"distortion", label:"Distortion", hint:"Distorção"}
   ];
 
-  var $ = function(id){ return document.getElementById(id); };
-  var logEl = $("log"), toastEl = $("toast"), gridEl = $("fxGrid"),
-      carouselEl = $("fxCarousel"), dotsEl = $("fxDots");
+  // Rótulos dos knobs por efeito (só o que dá para defender; o resto é
+  // Intensidade/Mix). Mapeiam para effect_slider 1 e 2.
+  var KNOB_LABELS = {
+    echo: ["Tempo", "Feedback"], flanger: ["Velocidade", "Profundidade"],
+    overloop: ["Intensidade", "Mix"], phaser: ["Velocidade", "Profundidade"],
+    roll: ["Intensidade", "Mix"], beatgrid: ["Intensidade", "Mix"],
+    backspin: ["Velocidade", "Mix"], brake: ["Velocidade", "Mix"],
+    wahwah: ["Velocidade", "Profundidade"], flippindouble: ["Intensidade", "Mix"],
+    reverb: ["Tamanho", "Mix"], distortion: ["Intensidade", "Mix"]
+  };
+  var FAVOURITES = ["echo", "flanger", "roll", "beatgrid"];
 
-  function deckLabel(){ return deck === "active" ? "Deck Ativo" : "Deck " + deck; }
+  var $ = function(id){ return document.getElementById(id); };
+  var toastEl = $("toast"), gridEl = $("fxGrid"), favRowEl = $("favRow"),
+      chipStripEl = $("chipStrip");
+
+  function deckLabel(){ return "Deck " + deck; }
   function showToast(msg){
     toastEl.textContent = msg;
     toastEl.style.display = "block";
     setTimeout(function(){ toastEl.style.display = "none"; }, 4500);
   }
-  function setLog(text){ logEl.textContent = text; }
+  function setLog(text){ /* sem log permanente: só o toast transitório */ }
 
   function loadSettings(){
     var saved = {};
@@ -525,13 +580,9 @@
   }
   function onOk(res, quiet){
     var d = res.body;
-    if (d && d.ok){
-      setLog("OK • " + (d.script || ""));
-      return true;
-    }
+    if (d && d.ok) return true;
     var msg = (d && d.error) || ("HTTP " + res.http);
     if (!quiet) showToast("Erro: " + msg);
-    setLog("ERRO • " + msg + "\nScript: " + ((d && d.script) || ""));
     return false;
   }
   function onNetErr(err, quiet){
@@ -559,6 +610,7 @@
   var updateDismissed = false;
   function checkForUpdate(){
     fetch("/api/version").then(function(r){ return r.json(); }).then(function(d){
+      if (d && d.local) $("versionTag").textContent = "v" + d.local;
       if (d && d.update_available && d.remote && !updateDismissed){
         $("updateText").textContent = "Nova versão " + d.remote + " disponível";
         $("updateBanner").classList.add("show");
@@ -599,10 +651,6 @@
     for (var i = 0; i < effects.length; i++) if (effects[i].key === key) return effects[i];
     return null;
   }
-  function effectIndex(key){
-    for (var i = 0; i < effects.length; i++) if (effects[i].key === key) return i;
-    return -1;
-  }
   function isActive(key){ return !!activeFx[deck + ":" + key]; }
 
   // --- grade da gaveta ---
@@ -626,61 +674,42 @@
     refreshButtons();
   }
 
-  // --- carrossel: 1 cartão por vez, snap ---
-  var programmaticScroll = false, scrollEndTimer = null;
-  function buildCarousel(){
-    carouselEl.innerHTML = "";
-    dotsEl.innerHTML = "";
-    effects.forEach(function(fx, i){
-      var c = document.createElement("div");
-      c.className = "fx-card";
-      c.dataset.key = fx.key;
-      c.innerHTML = '<div class="cname"></div><div class="chint"></div><div class="cstate">DESLIGADO</div>';
-      c.querySelector(".cname").textContent = fx.label;
-      c.querySelector(".chint").textContent = fx.hint || "";
-      // Toque = liga/desliga; deslize = troca de efeito (distingue por movimento).
-      var startX = 0, startY = 0, moved = false;
-      c.addEventListener("pointerdown", function(e){
-        startX = e.clientX; startY = e.clientY; moved = false;
-      });
-      c.addEventListener("pointermove", function(e){
-        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) moved = true;
-      });
-      c.addEventListener("pointerup", function(){
-        if (moved) return;
+  // --- favoritos (linha acima da grade) ---
+  function buildFav(){
+    favRowEl.innerHTML = "";
+    FAVOURITES.forEach(function(key){
+      var fx = findEffect(key); if (!fx) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "fav-btn"; b.dataset.key = fx.key;
+      b.textContent = fx.label;
+      b.addEventListener("click", function(){
         selectEffect(fx.key);
-        sendFx(fx.key, "toggle").then(function(){ renderPowerBtn(); });
+        sendFx(fx.key, "toggle", b).then(function(){ renderPowerBtn(); });
+        closeDrawer();
       });
-      carouselEl.appendChild(c);
-
-      var dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "d";
-      dot.setAttribute("aria-label", fx.label);
-      dot.addEventListener("click", function(){ goToEffect(i); });
-      dotsEl.appendChild(dot);
+      favRowEl.appendChild(b);
     });
-    // Deslizar muda a seleção (sem ligar/desligar).
-    carouselEl.addEventListener("scroll", function(){
-      if (programmaticScroll) return;
-      var w = carouselEl.clientWidth || 1;
-      var idx = Math.round(carouselEl.scrollLeft / w);
-      if (idx >= 0 && idx < effects.length && effects[idx].key !== selectedEffect){
-        selectEffect(effects[idx].key, {fromScroll: true});
-      }
-    }, {passive: true});
-    refreshButtons();
   }
-  function goToEffect(i){
-    if (i < 0 || i >= effects.length) return;
-    selectEffect(effects[i].key);
-  }
-  function scrollCarouselTo(i, instant){
-    var w = carouselEl.clientWidth || 1;
-    programmaticScroll = true;
-    carouselEl.scrollTo({left: i * w, behavior: instant ? "auto" : "smooth"});
-    clearTimeout(scrollEndTimer);
-    scrollEndTimer = setTimeout(function(){ programmaticScroll = false; }, 350);
+
+  // --- faixa de efeitos ligados no deck ativo ---
+  function renderChips(){
+    chipStripEl.innerHTML = "";
+    effects.forEach(function(fx){
+      if (!isActive(fx.key)) return;
+      var chip = document.createElement("div");
+      chip.className = "chip"; chip.setAttribute("role", "button"); chip.tabIndex = 0;
+      var name = document.createElement("span"); name.textContent = fx.label;
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "x"; x.textContent = "×";
+      x.setAttribute("aria-label", "Desligar " + fx.label);
+      x.addEventListener("click", function(e){
+        e.stopPropagation();
+        sendFx(fx.key, "off").then(function(){ renderPowerBtn(); });
+      });
+      chip.addEventListener("click", function(){ selectEffect(fx.key); });
+      chip.appendChild(name); chip.appendChild(x);
+      chipStripEl.appendChild(chip);
+    });
   }
 
   function refreshButtons(){
@@ -688,15 +717,13 @@
     btns.forEach(function(b){
       b.classList.toggle("active", isActive(b.dataset.key));
     });
-    var cards = carouselEl.querySelectorAll(".fx-card");
-    cards.forEach(function(c){
-      var on = isActive(c.dataset.key);
-      c.classList.toggle("on", on);
-      var st = c.querySelector(".cstate");
-      if (st) st.textContent = on ? "LIGADO" : "DESLIGADO";
+    var favs = favRowEl.querySelectorAll(".fav-btn");
+    favs.forEach(function(b){
+      b.classList.toggle("active", isActive(b.dataset.key));
     });
     var hero = $("paramPanel");
     if (hero) hero.classList.toggle("fx-on", !!(selectedEffect && isActive(selectedEffect)));
+    renderChips();
   }
 
   // --- envio de liga/desliga de efeito (retorna a promise) ---
@@ -731,11 +758,13 @@
     .then(function(){ btn.disabled = false; });
   });
 
-  // --- seletor de deck ---
+  // --- seletor de deck (Deck 1 / Deck 2; os FX miram o deck selecionado) ---
   function updateDeckNames(){
-    ["paramDeckName", "filterDeckName", "loopDeckName", "mixDeckName"].forEach(function(id){
-      var el = $(id); if (el) el.textContent = deckLabel();
-    });
+    var app = document.querySelector(".app");
+    if (app){
+      app.classList.toggle("deck-1", deck === "1");
+      app.classList.toggle("deck-2", deck === "2");
+    }
   }
   document.querySelectorAll(".deck-btn").forEach(function(b){
     b.addEventListener("click", function(){
@@ -745,7 +774,7 @@
       });
       updateDeckNames();
       refreshButtons();
-      renderPowerBtn();
+      renderParamPanel();
       renderFilter();   // restaura a posição do filtro desse deck (sem enviar)
       renderLoop();     // restaura o loop ativo desse deck
       setLog("Deck selecionado: " + deckLabel());
@@ -753,31 +782,31 @@
   });
 
   // --- painel "Controle do efeito" ---
-  function selectEffect(key, opts){
-    opts = opts || {};
+  function paramKey(key){ return deck + ":" + key; }
+  function selectEffect(key){
     selectedEffect = key;
     renderParamPanel();
-    var idx = effectIndex(key);
-    if (idx >= 0){
-      var dots = dotsEl.querySelectorAll(".d");
-      dots.forEach(function(d, i){ d.classList.toggle("on", i === idx); });
-      if (!opts.fromScroll) scrollCarouselTo(idx);
-    }
+    refreshButtons();
   }
   function renderParamPanel(){
     var fx = selectedEffect ? findEffect(selectedEffect) : null;
     var hasFx = !!fx;
-    $("paramEffectName").textContent = hasFx ? fx.label : "Nenhum efeito selecionado";
+    $("paramEffectLabel").textContent = hasFx ? fx.label : "Nenhum efeito selecionado";
+    $("heroState").textContent = !hasFx ? "Toque para escolher um efeito"
+      : ((isActive(selectedEffect) ? "LIGADO • " : "DESLIGADO • ") + deckLabel());
     $("paramHint").textContent = hasFx
-      ? (fx.hint || "") + " — knobs no " + deckLabel() + ". Cada efeito usa esses knobs do seu jeito."
-      : "Deslize o cartão ou abra a gaveta para escolher um efeito.";
+      ? (fx.hint || "")
+      : "Abra a gaveta para escolher um efeito.";
     var controls = $("paramControls");
     controls.style.visibility = hasFx ? "visible" : "hidden";
     if (!hasFx) return;
-    // Restaura a posição dos knobs desse efeito (só na troca de seleção —
+    // Rótulos dos knobs desse efeito (só na troca de seleção —
     // nunca durante o arraste, para o slider não "brigar" com o dedo).
-    var vals = paramValues[selectedEffect] || [50, 50, 50];
-    [1, 2, 3].forEach(function(n){
+    var labels = KNOB_LABELS[selectedEffect] || ["Intensidade", "Mix"];
+    $("paramName1").textContent = labels[0];
+    $("paramName2").textContent = labels[1];
+    var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
+    [1, 2].forEach(function(n){
       $("paramSlider" + n).value = vals[n - 1];
       $("paramVal" + n).textContent = vals[n - 1] + "%";
     });
@@ -789,7 +818,10 @@
     var on = isActive(selectedEffect);
     btn.classList.toggle("on", on);
     btn.textContent = on ? "DESLIGAR" : "LIGAR";
+    $("heroState").textContent = (on ? "LIGADO • " : "DESLIGADO • ") + deckLabel();
   }
+  // Tocar no nome do efeito abre a gaveta (único picker).
+  $("paramEffectName").addEventListener("click", function(){ openDrawer("peek"); });
   $("paramPower").addEventListener("click", function(){
     if (!selectedEffect) return;
     var self = this; self.disabled = true;
@@ -797,18 +829,6 @@
       renderPowerBtn();
       self.disabled = false;
     });
-  });
-
-  // Setas do carrossel
-  $("carPrev").addEventListener("click", function(){
-    var i = effectIndex(selectedEffect);
-    if (i <= 0) i = effects.length;
-    goToEffect(i - 1);
-  });
-  $("carNext").addEventListener("click", function(){
-    var i = effectIndex(selectedEffect);
-    if (i < 0) i = -1;
-    goToEffect((i + 1) % effects.length);
   });
 
   // Envio com limite de ritmo: no máximo 1 por ~60 ms enquanto arrasta,
@@ -836,15 +856,15 @@
       .then(function(res){ onOk(res, true); })
       .catch(function(err){ onNetErr(err, true); });
   }
-  [1, 2, 3].forEach(function(n){
+  [1, 2].forEach(function(n){
     var sliderEl = $("paramSlider" + n);
     sliderEl.addEventListener("input", function(){
       if (!selectedEffect) return;
       var v = parseInt(sliderEl.value, 10);
       $("paramVal" + n).textContent = v + "%";
-      var vals = paramValues[selectedEffect] || [50, 50, 50];
+      var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
       vals[n - 1] = v;
-      paramValues[selectedEffect] = vals;
+      paramValues[paramKey(selectedEffect)] = vals;
       paramThrottle.call(function(){ sendParam(n, v); });
     });
     sliderEl.addEventListener("change", function(){
@@ -924,12 +944,13 @@
   // --- gaveta (bottom sheet) ---
   var sheet = $("drawerSheet"), backdrop = $("drawerBackdrop"),
       sheetBody = $("drawerBody");
-  var sheetState = "closed";   // closed | peek | full
+  var sheetState = "closed";   // closed | peek | half | full
   var SHEET_H_PCT = 88;        // altura da gaveta em % da viewport
   function sheetTranslate(state){
     if (state === "closed") return 102;
-    if (state === "peek") return 60;   // ~40% da gaveta visível
-    return 6;                          // ~85% visível (88 * 0.94)
+    if (state === "peek") return 60;   // ~35% da tela visível (1ª fileira + FX ativo)
+    if (state === "half") return 35;
+    return 2;                          // ~86% visível
   }
   function applySheet(state){
     sheetState = state;
@@ -942,66 +963,73 @@
   function closeDrawer(){
     applySheet("closed");
   }
-  $("openDrawerBtn").addEventListener("click", function(){ openDrawer("peek"); });
+  // Picker e configurações são seções separadas da mesma gaveta.
+  function openSheetPicker(){
+    sheet.classList.remove("show-settings");
+    openDrawer("peek");
+  }
+  function openSheetSettings(){
+    sheet.classList.add("show-settings");
+    openDrawer("half");
+  }
+  $("openDrawerBtn").addEventListener("click", openSheetPicker);
   $("drawerClose").addEventListener("click", closeDrawer);
   backdrop.addEventListener("click", closeDrawer);
-  $("settingsBtn").addEventListener("click", function(){
-    openDrawer("full");
-    setTimeout(function(){
-      var anchor = $("settingsAnchor");
-      if (anchor) sheetBody.scrollTop = anchor.offsetTop - 10;
-    }, 340);
+  $("settingsBtn").addEventListener("click", openSheetSettings);
+  $("backToFx").addEventListener("click", function(){
+    sheet.classList.remove("show-settings");
   });
-  // Arrastar pela alça: solta e encaixa no ponto mais próximo (peek / full / fechar).
+  // Arrastar pela alça OU pelo cabeçalho: solta e encaixa no detent
+  // mais próximo (peek / half / full / fechar).
   (function(){
-    var handle = $("drawerHandle");
+    var handles = [$("drawerHandle"), $("drawerHead")];
     var dragging = false, startY = 0, startTranslate = 0, currentTranslate = 0;
     // Converte deslocamento em px para % da altura da gaveta.
     function dragPct(dyPx){
       var sheetH = sheet.getBoundingClientRect().height || (window.innerHeight * SHEET_H_PCT / 100);
       return (dyPx / sheetH) * 100;
     }
-    handle.addEventListener("pointerdown", function(e){
-      if (sheetState === "closed") return;
-      dragging = true;
-      startY = e.clientY;
-      startTranslate = sheetTranslate(sheetState);
-      currentTranslate = startTranslate;
-      sheet.classList.add("dragging");
-      handle.setPointerCapture(e.pointerId);
-    });
-    handle.addEventListener("pointermove", function(e){
-      if (!dragging) return;
-      var dy = e.clientY - startY;
-      currentTranslate = Math.max(0, Math.min(102, startTranslate + dragPct(dy)));
-      sheet.style.transform = "translateY(" + currentTranslate + "%)";
-    });
     function endDrag(){
       if (!dragging) return;
       dragging = false;
       sheet.classList.remove("dragging");
-      // Encaixe: arrastou bem para baixo -> fecha; senão, ponto mais próximo.
       if (currentTranslate > 85) closeDrawer();
-      else if (currentTranslate < 33) applySheet("full");
+      else if (currentTranslate < 12) applySheet("full");
+      else if (currentTranslate < 48) applySheet("half");
       else applySheet("peek");
     }
-    handle.addEventListener("pointerup", endDrag);
-    handle.addEventListener("pointercancel", endDrag);
+    handles.forEach(function(handle){
+      handle.addEventListener("pointerdown", function(e){
+        if (sheetState === "closed") return;
+        dragging = true;
+        startY = e.clientY;
+        startTranslate = sheetTranslate(sheetState);
+        currentTranslate = startTranslate;
+        sheet.classList.add("dragging");
+        try { handle.setPointerCapture(e.pointerId); } catch(err){}
+      });
+      handle.addEventListener("pointermove", function(e){
+        if (!dragging) return;
+        var dy = e.clientY - startY;
+        currentTranslate = Math.max(0, Math.min(102, startTranslate + dragPct(dy)));
+        sheet.style.transform = "translateY(" + currentTranslate + "%)";
+      });
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+    });
   })();
 
   // --- carrega efeitos e monta grade + carrossel ---
   fetch("/api/effects").then(function(r){ return r.json(); }).then(function(d){
     if (d && d.effects && d.effects.length) effects = d.effects; else effects = FALLBACK_EFFECTS;
     buildGrid();
-    buildCarousel();
-    selectEffect(effects[0].key, {fromScroll: true});
-    scrollCarouselTo(0, true);
+    buildFav();
+    selectEffect(effects[0].key);
   }).catch(function(){
     effects = FALLBACK_EFFECTS;
     buildGrid();
-    buildCarousel();
-    selectEffect(effects[0].key, {fromScroll: true});
-    scrollCarouselTo(0, true);
+    buildFav();
+    selectEffect(effects[0].key);
   });
 
   loadSettings();
@@ -1009,9 +1037,6 @@
   renderFilter();
   renderLoop();
   renderParamPanel();
-  window.addEventListener("resize", function(){
-    if (selectedEffect) scrollCarouselTo(effectIndex(selectedEffect), true);
-  });
 })();
 </script>
 </body>

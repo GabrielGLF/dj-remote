@@ -54,7 +54,7 @@ guarda backup dos arquivos antigos como *.bak. O index.html novo vale na
 hora; o bridge.py novo só vale depois de reiniciar a ponte (Ctrl+C e
 `python bridge.py` de novo). Sem internet, a verificação só é ignorada —
 o app continua funcionando normal. Para testes locais, dá para apontar
-para outro servidor com DJ_REMOTE_UPDATE_BASE=http://127.0.0.1:8000.
+para outro servidor com UPDATE_BASE_URL=http://127.0.0.1:8000.
     GET  /api/version     -> {local, remote, update_available} (consulta o GitHub)
     POST /api/update      -> baixa a versão nova do GitHub; pede reinício da ponte
 
@@ -112,21 +112,6 @@ VDJ_PASSWORD = os.environ.get("VDJ_PASSWORD", "")
 BRIDGE_PORT = int(os.environ.get("BRIDGE_PORT", "5000"))
 
 # ---------------------------------------------------------------------------
-# VERSÃO E ATUALIZAÇÃO AUTOMÁTICA (GitHub)
-# ---------------------------------------------------------------------------
-# Aumente VERSION a cada versão publicada no repositório e suba junto um
-# version.json com o mesmo número — é ele que a ponte compara.
-VERSION = "3.1.0"
-UPDATE_OWNER = "GabrielGLF"
-UPDATE_REPO = "dj-remote"
-UPDATE_BRANCH = "main"
-UPDATE_BASE = os.environ.get(
-    "DJ_REMOTE_UPDATE_BASE",
-    "https://raw.githubusercontent.com/%s/%s/%s"
-    % (UPDATE_OWNER, UPDATE_REPO, UPDATE_BRANCH))
-UPDATE_FILES = ("bridge.py", "index.html", "version.json")
-
-# ---------------------------------------------------------------------------
 # ATUALIZAÇÃO AUTOMÁTICA
 # ---------------------------------------------------------------------------
 # O projeto mora em https://github.com/GabrielGLF/dj-remote (branch main).
@@ -135,7 +120,7 @@ UPDATE_FILES = ("bridge.py", "index.html", "version.json")
 # POST /api/update. Sem internet, tudo funciona como antes — a consulta
 # falha em silêncio e nunca trava a ponte. UPDATE_BASE_URL pode ser
 # sobrescrita por variável de ambiente (útil para testes).
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
 UPDATE_BASE_URL = os.environ.get(
     "UPDATE_BASE_URL", "https://raw.githubusercontent.com/GabrielGLF/dj-remote/main")
 UPDATE_FILES = ["bridge.py", "index.html", "README.md", "version.json"]
@@ -338,113 +323,6 @@ def resolve_vdj_target(body):
 
 
 # ---------------------------------------------------------------------------
-# Atualização automática a partir do GitHub (só leitura, repositório público)
-# ---------------------------------------------------------------------------
-def _parse_version(text):
-    """'3.1.0' -> (3, 1, 0). Versão inválida vira (0,) e nunca ganha."""
-    try:
-        return tuple(int(p) for p in str(text).strip().split("."))
-    except (TypeError, ValueError):
-        return (0,)
-
-
-def _fetch_update_file(name, timeout=5.0):
-    """Baixa um arquivo do repositório e devolve os bytes. Levanta
-    UpdateError se não houver internet ou o arquivo não existir."""
-    url = "%s/%s" % (UPDATE_BASE.rstrip("/"), name)
-    req = urllib.request.Request(url, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            if resp.status != 200:
-                raise UpdateError("GitHub respondeu HTTP %d para %s" % (resp.status, name))
-            return resp.read()
-    except UpdateError:
-        raise
-    except (urllib.error.URLError, OSError, TimeoutError) as exc:
-        raise UpdateError("não foi possível baixar %s (%s)" % (name, exc))
-
-
-class UpdateError(Exception):
-    """A verificação ou o download da atualização falhou (sem internet,
-    repositório ainda não criado, etc.). Não é erro do app em si."""
-
-
-def check_update(timeout=5.0):
-    """Consulta version.json no GitHub e compara com VERSION.
-    Nunca levanta exceção: sem internet, devolve update_available=False
-    com o motivo em 'error'."""
-    try:
-        raw = _fetch_update_file("version.json", timeout=timeout)
-        manifest = json.loads(raw.decode("utf-8"))
-        latest = str(manifest.get("version", "")).strip()
-    except UpdateError as exc:
-        return {"ok": True, "update_available": False, "current": VERSION,
-                "latest": None, "error": str(exc)}
-    except (ValueError, UnicodeDecodeError):
-        return {"ok": True, "update_available": False, "current": VERSION,
-                "latest": None, "error": "version.json inválido no GitHub"}
-    if not latest:
-        return {"ok": True, "update_available": False, "current": VERSION,
-                "latest": None, "error": "version.json sem versão"}
-    return {"ok": True,
-            "update_available": _parse_version(latest) > _parse_version(VERSION),
-            "current": VERSION, "latest": latest}
-
-
-def apply_update(timeout=10.0):
-    """Baixa bridge.py, index.html e version.json do GitHub, valida e troca
-    os arquivos locais, guardando backup *.bak dos antigos. O bridge.py
-    novo só passa a valer quando a ponte for reiniciada. Levanta
-    UpdateError se algo falhar — nesse caso nenhum arquivo é trocado."""
-    info = check_update(timeout=timeout)
-    if info.get("error"):
-        raise UpdateError(info["error"])
-    if not info.get("update_available"):
-        return {"ok": True, "updated": False, "current": VERSION,
-                "latest": info.get("latest"),
-                "message": "você já está na versão mais recente"}
-    downloaded = {}
-    for name in UPDATE_FILES:
-        downloaded[name] = _fetch_update_file(name, timeout=timeout)
-    # Validação antes de trocar qualquer arquivo.
-    if not downloaded["index.html"].strip().lower().endswith(b"</html>"):
-        raise UpdateError("index.html baixado parece incompleto")
-    import py_compile
-    import tempfile
-    with tempfile.NamedTemporaryFile("wb", suffix=".py", delete=False) as tmp:
-        tmp.write(downloaded["bridge.py"])
-        tmp_path = tmp.name
-    try:
-        py_compile.compile(tmp_path, doraise=True)
-    except py_compile.PyCompileError as exc:
-        raise UpdateError("bridge.py baixado não compila: %s" % exc)
-    finally:
-        try:
-            os.unlink(tmp_path)
-        except OSError:
-            pass
-    updated = []
-    for name in UPDATE_FILES:
-        path = os.path.join(BASE_DIR, name)
-        try:
-            if os.path.exists(path):
-                os.replace(path, path + ".bak")
-        except OSError as exc:
-            raise UpdateError("não consegui guardar backup de %s (%s)" % (name, exc))
-        with open(path, "wb") as fh:
-            fh.write(downloaded[name])
-        updated.append(name)
-    log("atualização aplicada: %s -> %s (%s)"
-        % (VERSION, info["latest"], ", ".join(updated)))
-    return {"ok": True, "updated": True, "current": VERSION,
-            "latest": info["latest"], "files": updated,
-            "message": "atualizado para %s. Reinicie a ponte para aplicar "
-                       "o bridge.py novo (Ctrl+C e python bridge.py de novo); "
-                       "o app novo já vale ao recarregar a página."
-                       % info["latest"]}
-
-
-# ---------------------------------------------------------------------------
 # Atualização automática (consulta o version.json do repositório)
 # ---------------------------------------------------------------------------
 def _parse_version(text):
@@ -587,9 +465,6 @@ class Handler(BaseHTTPRequestHandler):
                 log("status: VirtualDJ offline (%s)" % exc)
                 self._send_json(200, {"ok": True, "connected": False,
                                       "error": str(exc)})
-        elif path == "/api/version":
-            self._send_json(200, {"ok": True, "version": VERSION,
-                                  "repo": "%s/%s" % (UPDATE_OWNER, UPDATE_REPO)})
         elif path == "/api/update/check":
             self._send_json(200, check_update())
         else:
