@@ -120,7 +120,7 @@ BRIDGE_PORT = int(os.environ.get("BRIDGE_PORT", "5000"))
 # POST /api/update. Sem internet, tudo funciona como antes — a consulta
 # falha em silêncio e nunca trava a ponte. UPDATE_BASE_URL pode ser
 # sobrescrita por variável de ambiente (útil para testes).
-APP_VERSION = "3.2.0"
+APP_VERSION = "3.3.0"
 UPDATE_BASE_URL = os.environ.get(
     "UPDATE_BASE_URL", "https://raw.githubusercontent.com/GabrielGLF/dj-remote/main")
 UPDATE_FILES = ["bridge.py", "index.html", "README.md", "version.json"]
@@ -161,6 +161,12 @@ UPDATE_FILES = ["bridge.py", "index.html", "README.md", "version.json"]
 #   - FlippinDouble: nome confirmado por mapeamentos do fórum oficial
 #     (`effect "FlippinDouble" active`). Se não ativar no teste, retestar
 #     sozinho após "Desligar tudo" e observar o painel de efeitos do VDJ.
+#   - "BrakeStart" (v3.3.0): o nome "Brake" NÃO carrega o efeito no VDJ 2026
+#     — o nome ao vivo é "BrakeStart" (1 knob: Length). O rótulo no app
+#     continua "Brake". Dependente de versão: se a instalação do Gabriel
+#     provar o contrário, é só trocar este valor de volta para "Brake".
+#   - "Noise" (v3.3.0): efeito padrão do VDJ; slider 1 = Position (bipolar,
+#     50% ao ativar) e slider 2 = Wet-Dry.
 EFFECTS = {
     "echo":          {"label": "Echo",          "vdj": "Echo",          "hint": "Eco com repetição"},
     "flanger":       {"label": "Flanger",       "vdj": "Flanger",       "hint": "Varredura metálica"},
@@ -169,11 +175,12 @@ EFFECTS = {
     "roll":          {"label": "Roll",          "vdj": "Loop Roll",     "hint": "Loop Roll"},
     "beatgrid":      {"label": "Beatgrid",      "vdj": "Beat Grid",     "hint": "Efeito beatgrid"},
     "backspin":      {"label": "Backspin",      "vdj": "Backspin",      "hint": "Disco voltando"},
-    "brake":         {"label": "Brake",         "vdj": "Brake",         "hint": "Freio de vinil"},
+    "brake":         {"label": "Brake",         "vdj": "BrakeStart",    "hint": "Freio de vinil"},
     "wahwah":        {"label": "Wah Wah",       "vdj": "WahWah",        "hint": "Filtro wah"},
     "flippindouble": {"label": "FlippinDouble", "vdj": "FlippinDouble", "hint": "Repete e inverte"},
     "reverb":        {"label": "Reverb",        "vdj": "Reverb",        "hint": "Reverberação"},
     "distortion":    {"label": "Distortion",    "vdj": "Distortion",    "hint": "Distorção"},
+    "noise":         {"label": "Noise",         "vdj": "Noise",         "hint": "Ruído / vinil"},
 }
 
 DECKS = ("1", "2", "active")
@@ -211,8 +218,9 @@ def build_all_off_script(deck):
 
 def build_param_script(deck, effect_key, slider, value):
     """Knob do efeito: `deck 1 effect_slider 'Echo' 1 70%`.
-    Slider 1 = velocidade, 2 = intensidade, 3 = mix (o nome exato do knob
-    varia por efeito; o número é o que o VDJ entende)."""
+    Slider 1 = parâmetro principal do efeito (força/intensidade na maioria),
+    slider 2 = parâmetro secundário (tempo/tamanho). Os rótulos e o
+    significado de cada knob vivem na tabela PARAMS do app (index.html)."""
     name = EFFECTS[effect_key]["vdj"]
     return "%seffect_slider '%s' %d %d%%" % (_deck_prefix(deck), name, slider, value)
 

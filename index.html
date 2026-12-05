@@ -12,6 +12,7 @@
     --cyan:#00e5ff; --magenta:#ff2e88; --green:#22e584; --red:#ff4d5e; --amber:#ffb020;
     --deck-1:#00e5ff; --deck-2:#ffb020; --fx-on:#ff2e88; --danger:#ff4d5e; --ok:#22e584;
     --deck-accent:var(--deck-1);
+    --knob-size:132px;
   }
   .app.deck-1{--deck-accent:var(--deck-1)}
   .app.deck-2{--deck-accent:var(--deck-2)}
@@ -118,15 +119,82 @@
     display:flex; align-items:center; gap:8px; min-height:44px;
     border-radius:999px; border:2px solid var(--fx-on); cursor:pointer;
     background:rgba(255,46,136,.18); color:#fff;
-    font-size:13px; font-weight:800; padding:0 8px 0 16px; touch-action:manipulation;
+    font-size:13px; font-weight:800; padding:0 4px 0 16px; touch-action:manipulation;
   }
   .chip .x{
-    width:32px; height:32px; border-radius:50%; border:none; cursor:pointer;
+    /* Alvo de toque 44x44 (o círculo visual preenche o botão). O chip
+       cresce para 48px para caber o botão — nunca encolher o ×. */
+    width:44px; height:44px; border-radius:50%; border:none; cursor:pointer;
     background:rgba(255,255,255,.15); color:#fff; font-size:17px; line-height:1;
   }
 
-  .param-head{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px}
-  .param-head .param-hint{flex:1 1 auto; min-width:0}
+  /* ---------- KNOB: parâmetro principal (v3.3) ---------- */
+  /* Um só alvo por vez: o parâmetro principal do efeito selecionado OU
+     o filtro do deck. O knob SUBSTITUI o slider 1 — nunca há dois
+     controles para o mesmo parâmetro. Arraste vertical, nunca circular. */
+  .knob-row{flex:0 0 auto; display:flex; align-items:center; gap:16px}
+  .knob-block{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px}
+  .knob-param{
+    font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+    color:var(--muted); text-align:center; min-height:15px;
+  }
+  .knob{
+    position:relative; width:var(--knob-size); height:var(--knob-size);
+    touch-action:none; cursor:grab; border-radius:50%; user-select:none;
+  }
+  .knob:active{cursor:grabbing}
+  .knob:focus-visible{outline:2px solid var(--deck-accent); outline-offset:4px}
+  .knob.disabled{opacity:.4; cursor:default}
+  .knob-svg{display:block; width:100%; height:100%}
+  .knob-arc-bg{fill:none; stroke:var(--line); stroke-width:9; stroke-linecap:round; stroke-dasharray:263.9 351.9}
+  .knob-arc-fg{fill:none; stroke:var(--deck-accent); stroke-width:9; stroke-linecap:round}
+  /* stroke-dasharray do arco de preenchimento é definido pelo JS
+     (renderKnob, atributo + style). NUNCA pôr aqui em CSS: regra CSS
+     vence atributo de apresentação e o anel ficaria sempre vazio. */
+  .knob-face{fill:#1d1d2c; stroke:#34344e; stroke-width:1}
+  .knob-pointer-line{stroke:#fff; stroke-width:4; stroke-linecap:round}
+  .knob-pointer-dot{fill:var(--deck-accent)}
+  .knob-hint{
+    position:absolute; left:50%; bottom:4px; transform:translateX(-50%);
+    font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap;
+    background:rgba(0,0,0,.6); padding:2px 8px; border-radius:999px; pointer-events:none;
+  }
+  .knob-val{
+    font-size:15px; font-weight:800; color:var(--cyan); text-align:center;
+    font-variant-numeric:tabular-nums; min-height:19px;
+  }
+  .knob-side{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:8px}
+  /* Com o filtro como alvo do knob, o botão de ligar some (filtro não
+     tem liga/desliga) e aparece o botão para voltar ao efeito. */
+  #knobBackBtn{display:none}
+  .hero.knob-filter #paramPower{display:none}
+  .hero.knob-filter #knobBackBtn{display:block}
+  /* Com o filtro como alvo o slider extra some: sem isto o herói (flex:1)
+     ficaria com uma faixa vazia embaixo. O herói encolhe até o conteúdo e
+     o painel de ferramentas absorve o espaço (e espalha os filhos). */
+  .hero.knob-filter{flex:0 0 auto}
+  .tools.knob-target{flex:1 1 auto; justify-content:space-evenly}
+  /* Efeito sem parâmetro secundário: o herói encolhe até o conteúdo e o
+     painel de ferramentas absorve o espaço (mesmo padrão do modo
+     filtro). Sem isto o herói esticado deixava uma faixa vazia embaixo.
+     padding-bottom 4px: a faixa vazia a 390px era o próprio padding
+     inferior do herói (16px) — o herói já tinha a altura do conteúdo. */
+  .hero.no-slider2{flex:0 0 auto; padding-bottom:4px}
+  .tools.no-slider2{flex:1 1 auto; justify-content:space-evenly}
+  /* Leitura compacta do filtro dentro do herói (só visual, não é um
+     controle — o controle continua sendo o knob e a barra do filtro). */
+  .filter-hero{display:none; flex-direction:column; gap:6px}
+  .hero.knob-filter .filter-hero{display:flex}
+  .filter-hero-track{
+    position:relative; height:12px; border-radius:999px;
+    background:linear-gradient(90deg, #2f6bff 0%, #3a3a52 50%, var(--amber) 100%);
+  }
+  .filter-hero-marker{
+    position:absolute; top:50%; left:50%; width:24px; height:24px;
+    border-radius:50%; background:#fff; border:3px solid var(--cyan);
+    transform:translate(-50%,-50%); box-shadow:0 2px 8px rgba(0,0,0,.6);
+  }
+
   .power{
     flex:0 0 auto; min-width:128px; min-height:64px; border-radius:999px; cursor:pointer;
     border:2px solid var(--line); background:var(--card2); color:var(--muted);
@@ -172,6 +240,9 @@
   /* ---------- filtro + loop + mix (zona do polegar) ---------- */
   .tools{flex:0 0 auto; padding:9px 12px; display:flex; flex-direction:column; gap:8px}
   .tools .label{margin-bottom:2px}
+  /* Quando o filtro é o alvo do knob, a seção ganha o contorno do deck. */
+  .tools.knob-target{border-color:var(--deck-accent); box-shadow:0 0 14px rgba(0,229,255,.18)}
+  .tools.knob-target .label{color:var(--deck-accent)}
   .filter-scale{display:flex; justify-content:space-between; font-size:12px; color:var(--muted)}
   .filter-scale .mid{color:var(--text); font-weight:700}
   .loop-row{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
@@ -327,31 +398,48 @@
   /* Telas curtas (ex.: 360x640): comprime tudo um pouco para caber
      numa só viewport, sem cortar nada e sem alvo menor que 44px. */
   @media (max-height:700px){
+    :root{--knob-size:104px}
     .app{gap:4px; padding-top:6px; padding-bottom:6px}
-    /* Sem folga vertical aqui: space-evenly distribui espaço NEGATIVO e
-       piora o corte; center divide o pouco que há igualmente. */
-    .hero{justify-content:center}
+    /* flex-start em vez de center: se o conteúdo passar 1-2px, o excesso
+       vai para baixo (base do slider) e nunca corta o título do efeito. */
+    .hero{justify-content:flex-start}
     .status{padding-top:6px; padding-bottom:6px}
     .deck-btn{min-height:44px}
-    .hero{gap:6px; padding:8px 12px}
-    .hero-name{font-size:22px}
+    .hero{gap:4px; padding:4px 12px}
+    /* O nome do efeito é um controle primário (abre a gaveta): nunca
+       menor que 44px de altura, nem no estado compacto com chip. O
+       espaço foi liberado antes, no herói com chip (knob 66px, sem
+       gap/padding vertical) — sem isso o slider extra cruzaria a borda
+       do herói a 360px com efeito ligado. */
+    .hero-name{font-size:22px; min-height:44px}
     .hero-name .hero-state{margin-top:2px}
+    .knob-row{gap:12px}
     .power{min-height:48px}
     input[type="range"]{height:44px}
-    .tools{padding:6px 12px; gap:4px}
+    /* padding vertical 4px em vez de 6px: libera 4px para o herói
+       (flex:1) — é o que dá folga ao slider extra a 360px com efeito
+       ligado, agora que o nome do efeito tem 44px de altura. */
+    .tools{padding:4px 12px; gap:4px}
     .tools .label{margin-bottom:0}
     .tools .label[style]{margin-top:2px !important}
     .sync-btn{min-height:44px; margin-top:4px !important}
     .loop-btn{min-height:44px}
     .drawer-handle{min-height:44px}
-    .chip{min-height:32px}
-    .chip .x{width:28px; height:28px}
+    /* O chip e o × NUNCA encolhem abaixo de 44px (regra base). */
     /* Com FX ligado a faixa de chips rouba altura do herói: numa só
-       linha com rolagem horizontal, e herói ainda mais compacto. */
+       linha com rolagem horizontal, e herói ainda mais compacto.
+       Knob 66px + gap/padding vertical zerados no herói: libera ~14px
+       para o nome do efeito ter 44px sem o slider extra cruzar a
+       borda do herói (a 360px o herói com efeito ligado tinha 0px de
+       folga). O texto do nome continua centralizado no botão de 44px,
+       então não encosta na borda de cima. */
     .chip-strip{flex-wrap:nowrap; overflow-x:auto}
-    .app:has(.chip) .hero{gap:4px; padding:4px 12px}
-    .app:has(.chip) .hero-name{font-size:20px}
+    .app:has(.chip){--knob-size:66px}
+    .app:has(.chip) .hero{gap:0; padding:0 12px}
+    .app:has(.chip) .hero-name{font-size:18px}
+    .app:has(.chip) .hero-name .hero-state{margin-top:0}
     .app:has(.chip) .power{min-height:44px}
+    .app:has(.chip) .knob-hint{display:none}
   }
   /* Telas estreitas (ex.: 360px): esconde o subtítulo da marca (que
      quebraria em 2 linhas) e evita que "2 beats" quebre dentro do botão. */
@@ -389,32 +477,53 @@
     <button class="deck-btn" data-deck="2" type="button">Deck 2</button>
   </div>
 
-  <!-- HERO: efeito selecionado + knobs -->
+  <!-- HERO: knob do parâmetro principal + controle extra -->
   <section class="panel hero" id="paramPanel" aria-label="Controle do efeito">
     <button class="hero-name" id="paramEffectName" type="button" aria-label="Trocar efeito"><span id="paramEffectLabel">Nenhum efeito selecionado</span><span class="hero-state" id="heroState">Toque para escolher um efeito</span></button>
-    <div class="param-head">
-      <p class="param-hint" id="paramHint">Abra a gaveta para escolher um efeito.</p>
-      <button class="power" id="paramPower" type="button">LIGAR</button>
+    <div class="knob-row">
+      <div class="knob-block">
+        <div class="knob-param" id="knobParamName">Intensidade</div>
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Parâmetro principal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <svg class="knob-svg" viewBox="0 0 132 132" aria-hidden="true">
+            <g transform="rotate(225 66 66)">
+              <circle class="knob-arc-bg" cx="66" cy="66" r="56"></circle>
+              <circle class="knob-arc-fg" id="knobArc" cx="66" cy="66" r="56"></circle>
+            </g>
+            <circle class="knob-face" cx="66" cy="66" r="42"></circle>
+            <g id="knobPointer" transform="rotate(360 66 66)">
+              <line class="knob-pointer-line" x1="66" y1="66" x2="66" y2="30"></line>
+              <circle class="knob-pointer-dot" cx="66" cy="30" r="4"></circle>
+            </g>
+          </svg>
+          <div class="knob-hint" id="knobHint">↕ arraste</div>
+        </div>
+        <div class="knob-val" id="knobVal">50%</div>
+      </div>
+      <div class="knob-side">
+        <button class="power" id="paramPower" type="button">LIGAR</button>
+        <button class="power" id="knobBackBtn" type="button">Efeito</button>
+        <p class="param-hint" id="paramHint">Abra a gaveta para escolher um efeito.</p>
+      </div>
     </div>
-    <div id="paramControls">
-      <div class="slider-row">
-        <div class="slider-top"><span class="sname" id="paramName1">Intensidade</span><span class="sval" id="paramVal1">50%</span></div>
-        <input type="range" id="paramSlider1" min="0" max="100" step="1" value="50" aria-label="Controle principal do efeito">
-      </div>
-      <div class="slider-row" id="paramRow2">
-        <div class="slider-top"><span class="sname" id="paramName2">Mix</span><span class="sval" id="paramVal2">50%</span></div>
-        <input type="range" id="paramSlider2" min="0" max="100" step="1" value="50" aria-label="Controle secundário do efeito">
-      </div>
+    <div class="slider-row" id="paramRow2">
+      <div class="slider-top"><span class="sname" id="paramName2">Mix</span><span class="sval" id="paramVal2">50%</span></div>
+      <input type="range" id="paramSlider2" min="0" max="100" step="1" value="50" aria-label="Controle secundário do efeito">
+    </div>
+    <div class="filter-hero" id="filterHero" aria-hidden="true">
+      <div class="filter-hero-track"><div class="filter-hero-marker" id="filterHeroMarker"></div></div>
+      <div class="filter-scale"><span>Graves</span><span class="mid">50 = neutro</span><span>Agudos</span></div>
     </div>
   </section>
 
   <div class="chip-strip" id="chipStrip" aria-label="Efeitos ligados no deck"></div>
 
   <!-- Filtro + Loop + Mix: tudo na zona do polegar -->
-  <section class="panel tools">
-    <p class="label">Filtro <span id="filterLabel" style="color:var(--text)">Neutro &bull; 50%</span></p>
-    <input type="range" class="filter-track" id="filterSlider" min="0" max="100" step="1" value="50" aria-label="Filtro do deck">
-    <div class="filter-scale"><span>Graves</span><span class="mid">50 = neutro</span><span>Agudos</span></div>
+  <section class="panel tools" id="toolsPanel">
+    <div id="filterBlock">
+      <p class="label">Filtro <span id="filterLabel" style="color:var(--text)">Neutro &bull; 50%</span></p>
+      <input type="range" class="filter-track" id="filterSlider" min="0" max="100" step="1" value="50" aria-label="Filtro do deck">
+      <div class="filter-scale"><span>Graves</span><span class="mid">50 = neutro</span><span>Agudos</span></div>
+    </div>
     <p class="label" style="margin-top:8px">Loop</p>
     <div class="loop-row" id="loopRow">
       <button class="loop-btn" data-beats="1" type="button">1 <small>beat</small></button>
@@ -500,6 +609,7 @@
   var activeFx = {};
   var effects = [];
   var selectedEffect = null;              // efeito que o painel de controle mexe
+  var knobTarget = "effect";              // "effect" = parâmetro principal do efeito selecionado; "filter" = filtro do deck
   var paramValues = {};                   // "deck:efeito" -> [knob1, knob2] (0-100)
   var filterValues = {"1": 50, "2": 50};
   var loopBeats = {"1": null, "2": null};
@@ -517,18 +627,30 @@
     {key:"wahwah", label:"Wah Wah", hint:"Filtro wah"},
     {key:"flippindouble", label:"FlippinDouble", hint:"Repete e inverte"},
     {key:"reverb", label:"Reverb", hint:"Reverberação"},
-    {key:"distortion", label:"Distortion", hint:"Distorção"}
+    {key:"distortion", label:"Distortion", hint:"Distorção"},
+    {key:"noise", label:"Noise", hint:"Ruído / vinil"}
   ];
 
-  // Rótulos dos knobs por efeito (só o que dá para defender; o resto é
-  // Intensidade/Mix). Mapeiam para effect_slider 1 e 2.
-  var KNOB_LABELS = {
-    echo: ["Tempo", "Feedback"], flanger: ["Velocidade", "Profundidade"],
-    overloop: ["Intensidade", "Mix"], phaser: ["Velocidade", "Profundidade"],
-    roll: ["Intensidade", "Mix"], beatgrid: ["Intensidade", "Mix"],
-    backspin: ["Velocidade", "Mix"], brake: ["Velocidade", "Mix"],
-    wahwah: ["Velocidade", "Profundidade"], flippindouble: ["Intensidade", "Mix"],
-    reverb: ["Tamanho", "Mix"], distortion: ["Intensidade", "Mix"]
+  // Tabela de parâmetros por efeito (v3.3 — corrigida contra o manual do
+  // VDJ). primary = effect_slider 1 (o alvo do KNOB), secondary =
+  // effect_slider 2 (o slider "extra" abaixo do knob). Efeito sem
+  // secondary NÃO mostra o segundo slider — nunca um controle morto.
+  // Padrão: slider 1 é a força do efeito; slider 2 é tempo/tamanho.
+  // "best guess" = não verificado no VDJ real (wahwah, flippindouble).
+  var PARAMS = {
+    echo:          {p: ["Intensidade", 1], s: ["Duração", 2]},
+    flanger:       {p: ["Intensidade", 1], s: ["Velocidade", 2]},
+    overloop:      {p: ["Volume", 1],      s: null},
+    phaser:        {p: ["Intensidade", 1], s: ["Velocidade", 2]},
+    roll:          {p: ["Duração", 1],     s: null},
+    beatgrid:      {p: ["Slot", 1],        s: null},
+    backspin:      {p: ["Intensidade", 1], s: ["Duração", 2]},
+    brake:         {p: ["Duração", 1],     s: null},
+    wahwah:        {p: ["Intensidade", 1], s: ["Velocidade", 2]},
+    flippindouble: {p: ["Intensidade", 1], s: null},
+    reverb:        {p: ["Intensidade", 1], s: ["Tamanho", 2]},
+    distortion:    {p: ["Quantidade", 1],  s: ["Downsample", 2]},
+    noise:         {p: ["Posição", 1],     s: ["Wet/Dry", 2]}
   };
   var FAVOURITES = ["echo", "flanger", "roll", "beatgrid"];
 
@@ -722,7 +844,7 @@
       b.classList.toggle("active", isActive(b.dataset.key));
     });
     var hero = $("paramPanel");
-    if (hero) hero.classList.toggle("fx-on", !!(selectedEffect && isActive(selectedEffect)));
+    if (hero) hero.classList.toggle("fx-on", knobTarget === "effect" && !!(selectedEffect && isActive(selectedEffect)));
     renderChips();
   }
 
@@ -785,31 +907,68 @@
   function paramKey(key){ return deck + ":" + key; }
   function selectEffect(key){
     selectedEffect = key;
+    setKnobTarget("effect", true);
     renderParamPanel();
+    refreshButtons();
+  }
+  // Alvo do knob: "effect" (parâmetro principal do efeito selecionado) ou
+  // "filter" (filtro do deck). Trocar o alvo nunca envia nada ao VDJ.
+  function setKnobTarget(target, silent){
+    knobTarget = target;
+    var tools = $("toolsPanel");
+    if (tools) tools.classList.toggle("knob-target", target === "filter");
+    if (!silent) renderParamPanel();
     refreshButtons();
   }
   function renderParamPanel(){
     var fx = selectedEffect ? findEffect(selectedEffect) : null;
     var hasFx = !!fx;
+    var hero = $("paramPanel");
+    hero.classList.toggle("knob-filter", knobTarget === "filter");
+    // Efeito sem parâmetro secundário: o slider extra some e o herói
+    // encolhe até o conteúdo (classe no-slider2); o painel de
+    // ferramentas absorve o espaço que sobra. Sem isto o herói
+    // esticado deixava uma faixa vazia embaixo do knob.
+    var params0 = fx ? (PARAMS[fx.key] || {p: ["Intensidade", 1], s: null}) : null;
+    var noSlider2 = knobTarget === "effect" && hasFx && params0 && !params0.s;
+    hero.classList.toggle("no-slider2", noSlider2);
+    var toolsEl = $("toolsPanel");
+    if (toolsEl) toolsEl.classList.toggle("no-slider2", noSlider2);
+    if (knobTarget === "filter"){
+      // O knob controla o filtro: o herói mostra o filtro, o botão de
+      // ligar some e a barra de filtro vira o indicador visual.
+      var fv = filterValues[deck];
+      $("paramEffectLabel").textContent = "Filtro";
+      $("heroState").textContent = filterLabelFor(fv) + " • " + fv + "% • " + deckLabel();
+      $("paramHint").textContent = "Gire o knob para filtrar — ou use a barra abaixo.";
+      $("knobBackBtn").textContent = hasFx ? ("← " + fx.label) : "Efeito";
+      $("paramRow2").style.display = "none";
+      renderKnob();
+      return;
+    }
     $("paramEffectLabel").textContent = hasFx ? fx.label : "Nenhum efeito selecionado";
     $("heroState").textContent = !hasFx ? "Toque para escolher um efeito"
       : ((isActive(selectedEffect) ? "LIGADO • " : "DESLIGADO • ") + deckLabel());
     $("paramHint").textContent = hasFx
       ? (fx.hint || "")
       : "Abra a gaveta para escolher um efeito.";
-    var controls = $("paramControls");
-    controls.style.visibility = hasFx ? "visible" : "hidden";
-    if (!hasFx) return;
-    // Rótulos dos knobs desse efeito (só na troca de seleção —
-    // nunca durante o arraste, para o slider não "brigar" com o dedo).
-    var labels = KNOB_LABELS[selectedEffect] || ["Intensidade", "Mix"];
-    $("paramName1").textContent = labels[0];
-    $("paramName2").textContent = labels[1];
-    var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
-    [1, 2].forEach(function(n){
-      $("paramSlider" + n).value = vals[n - 1];
-      $("paramVal" + n).textContent = vals[n - 1] + "%";
-    });
+    $("knob").classList.toggle("disabled", !hasFx);
+    if (!hasFx){ renderKnob(); return; }
+    // Rótulo do slider extra (só na troca de seleção — nunca durante o
+    // arraste, para o slider não "brigar" com o dedo). Efeito sem
+    // parâmetro secundário esconde o slider em vez de mostrar um morto.
+    var params = PARAMS[selectedEffect] || {p: ["Intensidade", 1], s: null};
+    var row2 = $("paramRow2");
+    if (params.s){
+      row2.style.display = "";
+      $("paramName2").textContent = params.s[0];
+      var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
+      $("paramSlider2").value = vals[1];
+      $("paramVal2").textContent = vals[1] + "%";
+    } else {
+      row2.style.display = "none";
+    }
+    renderKnob();
     renderPowerBtn();
   }
   function renderPowerBtn(){
@@ -820,6 +979,128 @@
     btn.textContent = on ? "DESLIGAR" : "LIGAR";
     $("heroState").textContent = (on ? "LIGADO • " : "DESLIGADO • ") + deckLabel();
   }
+
+  // --- KNOB (v3.3): arraste VERTICAL, nunca circular ---
+  // Cima = aumenta, baixo = diminui; ~175px de viagem = 100%.
+  // Delta a partir do toque inicial: o valor NUNCA salta para a posição
+  // absoluta do dedo. Pointer capture mantém o arraste mesmo se o dedo
+  // escorregar para fora do knob; touch-action:none impede que o gesto
+  // vire rolagem ou abra a gaveta.
+  var KNOB_ARC = 263.9, KNOB_CIRC = 351.9, KNOB_TRAVEL_PX = 175;
+  var KNOB_HINT_KEY = "vdj-knob-used";
+  var knobEl = $("knob");
+  var knobDrag = null;      // {startY, startValue}
+  var lastKnobDown = 0;     // para o duplo toque (reset)
+  function knobReady(){
+    return knobTarget === "filter" || !!selectedEffect;
+  }
+  function knobValue(){
+    if (knobTarget === "filter") return filterValues[deck];
+    if (!selectedEffect) return 50;
+    var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
+    return vals[0];
+  }
+  function renderKnob(){
+    var v = knobValue();
+    var angle = 225 + v * 2.7;   // arco de 270°: 225° (vazio) a 495° (cheio)
+    knobEl.setAttribute("aria-valuenow", String(v));
+    $("knobPointer").setAttribute("transform", "rotate(" + angle + " 66 66)");
+    var dash = (KNOB_ARC * v / 100).toFixed(1) + " " + KNOB_CIRC;
+    $("knobArc").setAttribute("stroke-dasharray", dash);
+    // style junto com o atributo: garante o preenchimento mesmo se alguma
+    // regra CSS futura tentar definir stroke-dasharray (CSS vence atributo).
+    $("knobArc").style.strokeDasharray = dash;
+    if (knobTarget === "filter"){
+      $("knobParamName").textContent = "Filtro";
+      $("knobVal").textContent = filterLabelFor(v) + " • " + v + "%";
+      $("heroState").textContent = filterLabelFor(v) + " • " + v + "% • " + deckLabel();
+      knobEl.setAttribute("aria-label", "Filtro do deck");
+      var fm = $("filterHeroMarker");
+      if (fm) fm.style.left = v + "%";
+    } else {
+      var fx = selectedEffect ? findEffect(selectedEffect) : null;
+      var params = fx ? (PARAMS[fx.key] || {p: ["Intensidade", 1]}) : null;
+      $("knobParamName").textContent = params ? params.p[0] : "—";
+      $("knobVal").textContent = v + "%";
+      knobEl.setAttribute("aria-label",
+        (fx ? fx.label + " — " : "") + (params ? params.p[0] : ""));
+    }
+  }
+  // Escreve o valor do alvo atual (estado local + UI) e, se send, envia
+  // com limite de ritmo. O envio final na soltura está em finishKnobSend.
+  function setKnobValue(v, send){
+    v = Math.max(0, Math.min(100, Math.round(v)));
+    if (knobTarget === "filter"){
+      filterValues[deck] = v;
+      renderFilter();   // a barra do filtro é o indicador visual do knob
+      if (send) filterThrottle.call(function(){ sendFilter(v); });
+    } else {
+      if (!selectedEffect) return;
+      var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
+      vals[0] = v;
+      paramValues[paramKey(selectedEffect)] = vals;
+      if (send) paramThrottle.call(function(){ sendParam(1, v); });
+    }
+    renderKnob();
+  }
+  function finishKnobSend(){
+    if (knobTarget === "filter"){
+      filterThrottle.flush();
+      sendFilter(knobValue());
+    } else if (selectedEffect){
+      paramThrottle.flush();
+      sendParam(1, knobValue());
+    }
+  }
+  function hideKnobHint(used){
+    try { if (used) localStorage.setItem(KNOB_HINT_KEY, "1"); } catch(e){}
+    $("knobHint").style.display = "none";
+  }
+  try { if (localStorage.getItem(KNOB_HINT_KEY)) hideKnobHint(false); } catch(e){}
+  knobEl.addEventListener("pointerdown", function(e){
+    if (!knobReady()) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - lastKnobDown < 350){
+      // Duplo toque: volta ao padrão (50%) e envia.
+      lastKnobDown = 0;
+      setKnobValue(50, false);
+      finishKnobSend();
+      hideKnobHint(true);
+      return;
+    }
+    lastKnobDown = now;
+    knobDrag = {startY: e.clientY, startValue: knobValue()};
+    try { knobEl.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  knobEl.addEventListener("pointermove", function(e){
+    if (!knobDrag) return;
+    var dv = (knobDrag.startY - e.clientY) * 100 / KNOB_TRAVEL_PX;
+    setKnobValue(knobDrag.startValue + dv, true);
+  });
+  function knobEnd(){
+    if (!knobDrag) return;
+    knobDrag = null;
+    finishKnobSend();
+    hideKnobHint(true);
+  }
+  knobEl.addEventListener("pointerup", knobEnd);
+  knobEl.addEventListener("pointercancel", knobEnd);
+  // Teclado: setas ajustam o knob (Shift = passo de 10).
+  knobEl.addEventListener("keydown", function(e){
+    if (!knobReady()) return;
+    var step = e.shiftKey ? 10 : 1, d = 0;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") d = step;
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -step;
+    else return;
+    e.preventDefault();
+    setKnobValue(knobValue() + d, true);
+  });
+  knobEl.addEventListener("keyup", function(e){
+    if (e.key.indexOf("Arrow") === 0) finishKnobSend();
+  });
+  // Voltar do filtro para o efeito selecionado.
+  $("knobBackBtn").addEventListener("click", function(){ setKnobTarget("effect"); });
   // Tocar no nome do efeito abre a gaveta (único picker).
   $("paramEffectName").addEventListener("click", function(){ openDrawer("peek"); });
   $("paramPower").addEventListener("click", function(){
@@ -856,23 +1137,25 @@
       .then(function(res){ onOk(res, true); })
       .catch(function(err){ onNetErr(err, true); });
   }
-  [1, 2].forEach(function(n){
-    var sliderEl = $("paramSlider" + n);
+  // Slider extra (parâmetro secundário do efeito): só existe quando o
+  // efeito tem um. O parâmetro principal vive no knob, nunca aqui.
+  (function(){
+    var sliderEl = $("paramSlider2");
     sliderEl.addEventListener("input", function(){
       if (!selectedEffect) return;
       var v = parseInt(sliderEl.value, 10);
-      $("paramVal" + n).textContent = v + "%";
+      $("paramVal2").textContent = v + "%";
       var vals = paramValues[paramKey(selectedEffect)] || [50, 50];
-      vals[n - 1] = v;
+      vals[1] = v;
       paramValues[paramKey(selectedEffect)] = vals;
-      paramThrottle.call(function(){ sendParam(n, v); });
+      paramThrottle.call(function(){ sendParam(2, v); });
     });
     sliderEl.addEventListener("change", function(){
       if (!selectedEffect) return;
       paramThrottle.flush();
-      sendParam(n, parseInt(sliderEl.value, 10));
+      sendParam(2, parseInt(sliderEl.value, 10));
     });
-  });
+  })();
 
   // --- filtro do deck ---
   var filterThrottle = makeThrottled(60);
@@ -886,16 +1169,24 @@
     var s = $("filterSlider");
     s.value = v;   // só restaura ao trocar de deck — nunca durante o arraste
     $("filterLabel").textContent = filterLabelFor(v) + " • " + v + "%";
+    if (knobTarget === "filter") $("heroState").textContent = filterLabelFor(v) + " • " + v + "% • " + deckLabel();
   }
   function sendFilter(value){
     post("/api/filter", {deck: deck, value: value})
       .then(function(res){ onOk(res, true); })
       .catch(function(err){ onNetErr(err, true); });
   }
+  // Tocar na seção do filtro faz dele o alvo do knob (o herói passa a
+  // mostrar "Filtro" e a barra vira o indicador visual do knob).
+  $("filterBlock").addEventListener("pointerdown", function(){
+    if (knobTarget !== "filter") setKnobTarget("filter");
+  });
   $("filterSlider").addEventListener("input", function(){
+    if (knobTarget !== "filter") setKnobTarget("filter");
     var v = parseInt(this.value, 10);
     filterValues[deck] = v;
     $("filterLabel").textContent = filterLabelFor(v) + " • " + v + "%";
+    renderKnob();
     filterThrottle.call(function(){ sendFilter(v); });
   });
   $("filterSlider").addEventListener("change", function(){
@@ -1001,6 +1292,10 @@
     handles.forEach(function(handle){
       handle.addEventListener("pointerdown", function(e){
         if (sheetState === "closed") return;
+        // Botões dentro do cabeçalho (✕ fechar, Desligar tudo) não são
+        // alça de arraste: sem este guarda o setPointerCapture abaixo
+        // retargetiza o click para o cabeçalho e o botão nunca dispara.
+        if (e.target && e.target.closest && e.target.closest("button")) return;
         dragging = true;
         startY = e.clientY;
         startTranslate = sheetTranslate(sheetState);
